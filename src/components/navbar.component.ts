@@ -5,7 +5,6 @@ import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-navbar',
-  standalone: true,
   imports: [RouterModule],
   template: `
     <header class="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 pt-5 pointer-events-none">

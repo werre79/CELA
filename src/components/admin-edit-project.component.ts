@@ -5,7 +5,6 @@ import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-admin-edit-project',
-  standalone: true,
   imports: [FormsModule],
   template: `
     <div class="min-h-screen bg-stone-900 pt-32 pb-20 px-4">

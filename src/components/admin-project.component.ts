@@ -6,7 +6,6 @@ import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-admin-project',
-  standalone: true,
   imports: [NgClass, FormsModule, RouterLink],
   template: `
     <div class="min-h-screen bg-stone-900 pt-32 pb-20 relative isolate overflow-hidden">

@@ -5,7 +5,6 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-team',
-  standalone: true,
   imports: [RouterLink],
   template: `
     <section id="team" class="py-24 relative">

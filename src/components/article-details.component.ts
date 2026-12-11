@@ -6,7 +6,6 @@ import { DataService } from '../services/data.service';
 
 @Component({
   selector: 'app-article-details',
-  standalone: true,
   imports: [RouterLink, DatePipe],
   template: `
     <div class="min-h-screen bg-[#0c0a09] pt-32 pb-24 relative isolate overflow-hidden font-sans">

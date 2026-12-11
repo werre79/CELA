@@ -6,7 +6,6 @@ import { DataService } from '../services/data.service';
 
 @Component({
   selector: 'app-hero',
-  standalone: true,
   imports: [RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

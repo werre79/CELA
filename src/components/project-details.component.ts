@@ -7,7 +7,6 @@ import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-project-details',
-  standalone: true,
   imports: [RouterModule],
   template: `
     <div class="min-h-screen bg-[#1c1917] relative">

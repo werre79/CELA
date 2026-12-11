@@ -9,7 +9,6 @@ import { PublicationsComponent } from './publications.component';
 
 @Component({
   selector: 'app-home',
-  standalone: true,
   imports: [
     HeroComponent,
     AboutComponent,

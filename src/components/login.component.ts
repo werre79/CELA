@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
-  standalone: true,
   imports: [FormsModule],
   template: `
     <div class="min-h-screen bg-stone-900 flex items-center justify-center px-4">

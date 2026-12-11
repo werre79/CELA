@@ -5,7 +5,6 @@ import { DataService } from '../services/data.service';
 
 @Component({
   selector: 'app-projects',
-  standalone: true,
   imports: [RouterModule],
   template: `
     <section id="projects" class="py-24 relative">

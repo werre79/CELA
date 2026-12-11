@@ -4,7 +4,6 @@ import { TranslationService } from '../services/translation.service';
 
 @Component({
   selector: 'app-footer',
-  standalone: true,
   imports: [RouterModule],
   template: `
     <footer class="relative pt-16 pb-8 border-t border-white/[0.08]"

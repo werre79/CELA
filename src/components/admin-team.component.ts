@@ -6,7 +6,6 @@ import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-admin-team',
-  standalone: true,
   imports: [FormsModule, ImageCropperComponent],
   template: `
     <div class="min-h-screen bg-stone-900 pt-32 pb-20 px-4">

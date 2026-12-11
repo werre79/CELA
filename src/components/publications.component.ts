@@ -6,7 +6,6 @@ import { DataService } from '../services/data.service';
 
 @Component({
    selector: 'app-publications',
-   standalone: true,
    imports: [NgClass, DatePipe, RouterLink],
    template: `
     <section id="publications" class="py-24 relative">

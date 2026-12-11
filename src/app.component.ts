@@ -5,7 +5,6 @@ import { FooterComponent } from './components/footer.component';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [
     NavbarComponent,
     RouterOutlet,
