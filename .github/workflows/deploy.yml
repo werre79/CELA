@@ -35,14 +35,15 @@ jobs:
         run: npm run build -- --base-href /${{ github.event.repository.name }}/
 
       # GitHub Pages віддає 404.html на невідомі шляхи: копія index.html
-      # дозволяє Angular-роутеру відкрити /project/..., /login тощо при оновленні сторінки
+      # дозволяє Angular-роутеру відкрити /project/..., /login тощо при оновленні сторінки.
+      # Білдер application кладе статику сайту в dist/cepa-website/browser
       - name: SPA fallback
-        run: cp dist/cepa-website/index.html dist/cepa-website/404.html
+        run: cp dist/cepa-website/browser/index.html dist/cepa-website/browser/404.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist/cepa-website
+          path: ./dist/cepa-website/browser
 
   deploy:
     environment:
