@@ -1,11 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { TranslationService } from '../services/translation.service';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule],
   template: `
     <section id="contact" class="relative py-20 overflow-hidden">
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -50,11 +49,11 @@ import { TranslationService } from '../services/translation.service';
                 {{ ts.t().contact.subtitle }}
               </p>
             </div>
-            <a href="https://forms.gle/REPLACE_WITH_REAL_FORM"
+            <a [href]="contactFormUrl"
                target="_blank"
                rel="noopener noreferrer"
                class="w-full py-5 bg-accent hover:bg-accent-glow text-white font-bold text-base rounded-xl transition-all duration-300 shadow-[0_0_20px_rgba(217,119,54,0.4)] hover:shadow-[0_0_40px_rgba(217,119,54,0.6)] hover:-translate-y-1 flex justify-center items-center uppercase tracking-wider gap-3">
-              {{ ts.t().contact.form.submit }}
+              {{ ts.t().contact.submit }}
               <span class="material-icons-round">open_in_new</span>
             </a>
             <p class="text-stone-600 text-xs">Google Forms · Безпечно та конфіденційно</p>
@@ -67,4 +66,5 @@ import { TranslationService } from '../services/translation.service';
 })
 export class ContactComponent {
   ts = inject(TranslationService);
+  readonly contactFormUrl = environment.contactFormUrl;
 }

@@ -1,11 +1,9 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { TranslationService } from '../services/translation.service';
 
 @Component({
   selector: 'app-services',
   standalone: true,
-  imports: [CommonModule],
   template: `
     <section id="services" class="py-24 relative">
       <div class="max-w-7xl mx-auto px-6 relative z-10">

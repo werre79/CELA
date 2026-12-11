@@ -121,6 +121,7 @@ async function setupAppwrite() {
         await databases.createStringAttribute(db.$id, teamCol.$id, 'name', 255, false);
         await databases.createStringAttribute(db.$id, teamCol.$id, 'role', 255, false);
         await databases.createStringAttribute(db.$id, teamCol.$id, 'image', 255, false);
+        await databases.createStringAttribute(db.$id, teamCol.$id, 'linkedin', 255, false);
         await databases.createDatetimeAttribute(db.$id, teamCol.$id, 'createdAt', true);
         console.log('   Attributes created for Team.');
 

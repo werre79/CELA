@@ -1,15 +1,15 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DataService } from '../services/data.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-admin-project',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [NgClass, FormsModule, RouterLink],
   template: `
-    <div class="min-h-screen bg-stone-900 pt-32 pb-20 relative overflow-hidden">
+    <div class="min-h-screen bg-stone-900 pt-32 pb-20 relative isolate overflow-hidden">
       <!-- Background Effects -->
       <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[100px] -z-10"></div>
       <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-accent/10 rounded-full blur-[100px] -z-10"></div>
@@ -21,6 +21,7 @@ import { Router } from '@angular/router';
           <h2 class="text-3xl font-serif text-white">Адмін Панель</h2>
           <div class="flex items-center gap-4">
              <span class="text-stone-400 text-sm">Ввійшов як: <strong class="text-white">{{ currentUser()?.email }}</strong></span>
+             <a routerLink="/admin/team" class="text-xs px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors">Команда</a>
              <button (click)="logout()" class="text-xs px-4 py-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors">Вийти</button>
           </div>
         </div>
@@ -28,13 +29,13 @@ import { Router } from '@angular/router';
         <!-- Tabs -->
         <div class="flex gap-4 mb-8">
            <button (click)="activeTab.set('project')"
-                   [class.bg-primary]="activeTab() === 'project'" [class.bg-white_10]="activeTab() !== 'project'"
+                   [ngClass]="activeTab() === 'project' ? 'bg-primary' : 'bg-white/10 hover:bg-white/20'"
                    class="px-6 py-2 rounded-xl text-white font-bold transition-colors border border-white/10">Додати Проєкт</button>
            <button (click)="activeTab.set('news')"
-                   [class.bg-primary]="activeTab() === 'news'" [class.bg-white_10]="activeTab() !== 'news'"
+                   [ngClass]="activeTab() === 'news' ? 'bg-primary' : 'bg-white/10 hover:bg-white/20'"
                    class="px-6 py-2 rounded-xl text-white font-bold transition-colors border border-white/10">Додати Новину</button>
            <button (click)="activeTab.set('publication')"
-                   [class.bg-primary]="activeTab() === 'publication'" [class.bg-white_10]="activeTab() !== 'publication'"
+                   [ngClass]="activeTab() === 'publication' ? 'bg-primary' : 'bg-white/10 hover:bg-white/20'"
                    class="px-6 py-2 rounded-xl text-white font-bold transition-colors border border-white/10">Додати Публікацію</button>
         </div>
 
@@ -52,9 +53,9 @@ import { Router } from '@angular/router';
           <div>
              <label class="block text-stone-400 text-sm font-bold mb-2 uppercase tracking-wider">URL Slug (генерується автоматично)</label>
              <div class="flex gap-2">
-                <input type="text" [ngModel]="formData.slug" (ngModelChange)="formData.slug = $event" name="slug" 
+                <input type="text" [(ngModel)]="formData.slug" name="slug" 
                        class="w-full bg-white/5 border border-white/20 rounded-xl p-4 text-stone-300 focus:border-primary focus:outline-none font-mono text-sm">
-                <button type="button" (click)="generateSlug()" class="px-4 py-2 glass-button rounded-xl text-white text-sm">
+                <button type="button" (click)="generateSlug()" class="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-white text-sm transition-colors">
                    Згенерувати
                 </button>
              </div>
@@ -87,8 +88,7 @@ import { Router } from '@angular/router';
                <button type="button" (click)="execCommand('formatBlock', 'h3')" class="p-2 text-white hover:bg-white/10 rounded" title="Heading">H3</button>
                <button type="button" (click)="execCommand('removeFormat')" class="p-2 text-white hover:bg-white/10 rounded" title="Clean Scale"><span class="material-icons-round text-sm">format_clear</span></button>
             </div>
-            <div #editor 
-                 contenteditable="true" 
+            <div contenteditable="true" 
                  (input)="onEditorInput($event)"
                  (paste)="onPaste($event)"
                  class="w-full bg-white/5 border border-white/20 rounded-b-xl p-6 text-white text-lg focus:border-primary focus:outline-none min-h-[300px] max-h-[600px] overflow-y-auto prose prose-invert max-w-none">
@@ -257,11 +257,8 @@ export class AdminProjectComponent implements OnInit {
   previews = signal<{ main: string | null, news: string | null }>({ main: null, news: null });
 
   async ngOnInit() {
-    const user = await this.data.getCurrentUser();
-    this.currentUser.set(user);
-    if (!user) {
-      this.router.navigate(['/login']);
-    }
+    // Доступ уже перевірив authGuard; тут лише показуємо email
+    this.currentUser.set(await this.data.getCurrentUser());
   }
 
   async logout() {
@@ -291,21 +288,7 @@ export class AdminProjectComponent implements OnInit {
   // ------------------------
 
   generateSlug() {
-    const ukrMap: any = {
-      'а': 'a', 'б': 'b', 'в': 'v', 'г': 'h', 'ґ': 'g', 'д': 'd', 'е': 'e',
-      'є': 'ye', 'ж': 'zh', 'з': 'z', 'и': 'y', 'і': 'i', 'ї': 'yi', 'й': 'y',
-      'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r',
-      'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'kh', 'ц': 'ts', 'ч': 'ch',
-      'ш': 'sh', 'щ': 'shch', 'ь': '', 'ю': 'yu', 'я': 'ya', ' ': '-'
-    };
-
-    const titleLower = this.formData.title.toLowerCase();
-
-    this.formData.slug = titleLower.split('').map(char => {
-      if (ukrMap[char] !== undefined) return ukrMap[char];
-      if (/[a-z0-9-]/.test(char)) return char;
-      return '';
-    }).join('').replace(/-+/g, '-');
+    this.formData.slug = DataService.generateSlugFromTitle(this.formData.title);
   }
 
   onFileSelected(event: any, type: 'main' | 'news') {

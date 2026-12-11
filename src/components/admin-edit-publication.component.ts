@@ -1,15 +1,14 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DataService } from '../services/data.service';
-import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-admin-edit-publication',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [FormsModule],
   template: `
-    <div class="min-h-screen bg-brand-dark pt-32 pb-20 px-4">
+    <div class="min-h-screen bg-stone-900 pt-32 pb-20 px-4">
       <div class="max-w-4xl mx-auto">
         <div class="flex items-center gap-4 mb-8">
            <button (click)="goBack()" class="text-stone-400 hover:text-white transition-colors">
@@ -55,6 +54,10 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
               <button type="submit" [disabled]="isSubmitting"
                       class="w-full py-4 bg-primary hover:bg-primary-glow disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl shadow-lg transition-all uppercase tracking-wider flex items-center justify-center gap-2">
                 {{ isSubmitting ? 'Збереження...' : 'Зберегти зміни' }}
+              </button>
+              <button type="button" (click)="onDelete()" [disabled]="isSubmitting"
+                      class="w-full mt-4 py-3 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-bold rounded-xl transition-all uppercase tracking-wider text-sm disabled:opacity-50">
+                Видалити публікацію
               </button>
             </div>
           </form>
@@ -113,6 +116,21 @@ export class AdminEditPublicationComponent implements OnInit {
       this.router.navigate(['/publication', this.pubItem().$id]);
     } else {
       this.router.navigate(['/publications']);
+    }
+  }
+
+  async onDelete() {
+    if (!confirm('Видалити публікацію? Дію не можна скасувати.')) return;
+    this.isSubmitting = true;
+    try {
+      await this.data.deletePublication(this.pubItem().$id);
+      alert('Публікацію видалено.');
+      this.router.navigate(['/publications']);
+    } catch (error) {
+      console.error('Error deleting publication', error);
+      alert('Помилка при видаленні');
+    } finally {
+      this.isSubmitting = false;
     }
   }
 

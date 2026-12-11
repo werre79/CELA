@@ -1,5 +1,4 @@
 import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DataService } from '../services/data.service';
 import { ImageCropperComponent, ImageCroppedEvent, ImageTransform } from 'ngx-image-cropper';
@@ -8,30 +7,30 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-admin-team',
   standalone: true,
-  imports: [CommonModule, FormsModule, ImageCropperComponent],
+  imports: [FormsModule, ImageCropperComponent],
   template: `
-    <div class="min-h-screen bg-brand-dark pt-32 pb-20 px-4">
+    <div class="min-h-screen bg-stone-900 pt-32 pb-20 px-4">
       
-      @if (isLoadingUser) {
+      @if (isLoading) {
         <div class="flex justify-center items-center h-64">
-           <span class="material-icons-round animate-spin text-4xl text-brand-amber">refresh</span>
-           <span class="ml-3 text-brand-cream font-medium">Перевірка доступу...</span>
+           <span class="material-icons-round animate-spin text-4xl text-accent">refresh</span>
+           <span class="ml-3 text-stone-100 font-medium">Завантаження...</span>
         </div>
       } 
       @else {
         <div class="max-w-4xl mx-auto grid md:grid-cols-2 gap-8">
           
           <!-- FORM SECTION -->
-          <div class="bg-brand-charcoal border border-white/10 rounded-2xl p-8 shadow-2xl self-start">
+          <div class="bg-stone-800 border border-white/10 rounded-2xl p-8 shadow-2xl self-start">
             <div class="flex justify-between items-center mb-8">
-              <h2 class="text-2xl font-bold text-brand-cream">{{ editingMemberId ? 'Редагувати' : 'Додати' }} члена команди</h2>
+              <h2 class="text-2xl font-bold text-stone-100">{{ editingMemberId ? 'Редагувати' : 'Додати' }} члена команди</h2>
               <div class="flex gap-2">
                 @if (editingMemberId) {
-                   <button type="button" (click)="cancelEdit()" class="text-brand-stone hover:text-white text-sm">
+                   <button type="button" (click)="cancelEdit()" class="text-stone-400 hover:text-white text-sm">
                      Скасувати
                    </button>
                 }
-                <button type="button" (click)="router.navigate(['/admin/add'])" class="text-brand-stone hover:text-white text-sm">
+                <button type="button" (click)="router.navigate(['/admin/add'])" class="text-stone-400 hover:text-white text-sm">
                   <span class="material-icons-round align-middle text-sm mr-1">arrow_back</span>
                   До проєктів
                 </button>
@@ -41,25 +40,25 @@ import { Router } from '@angular/router';
             <form (ngSubmit)="onSubmit()" #f="ngForm" class="space-y-6">
             
             <div>
-              <label class="block text-brand-stone mb-2 text-sm font-bold">Ім'я та Прізвище</label>
+              <label class="block text-stone-400 mb-2 text-sm font-bold">Ім'я та Прізвище</label>
               <input type="text" [(ngModel)]="formData.name" name="name" required
-                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-brand-cream focus:border-brand-amber focus:outline-none transition-colors">
+                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-stone-100 focus:border-accent focus:outline-none transition-colors">
             </div>
 
             <div>
-              <label class="block text-brand-stone mb-2 text-sm font-bold">Посада</label>
+              <label class="block text-stone-400 mb-2 text-sm font-bold">Посада</label>
               <input type="text" [(ngModel)]="formData.role" name="role" required
-                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-brand-cream focus:border-brand-amber focus:outline-none transition-colors">
+                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-stone-100 focus:border-accent focus:outline-none transition-colors">
             </div>
 
             <div>
-              <label class="block text-brand-stone mb-2 text-sm font-bold">LinkedIn (посилання)</label>
+              <label class="block text-stone-400 mb-2 text-sm font-bold">LinkedIn (посилання)</label>
               <input type="url" [(ngModel)]="formData.linkedin" name="linkedin"
-                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-brand-cream focus:border-brand-amber focus:outline-none transition-colors">
+                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-stone-100 focus:border-accent focus:outline-none transition-colors">
             </div>
 
             <div>
-              <label class="block text-brand-stone mb-2 text-sm font-bold">Фото</label>
+              <label class="block text-stone-400 mb-2 text-sm font-bold">Фото</label>
               <div class="flex flex-col items-center gap-4">
                 @if (imageChangedEvent) {
                   <div class="relative w-64 h-64 bg-black/20 rounded-xl overflow-hidden border border-white/10 flex items-center justify-center">
@@ -75,15 +74,15 @@ import { Router } from '@angular/router';
                     ></image-cropper>
                   </div>
                   <div class="flex items-center gap-2 w-full max-w-[200px]">
-                    <span class="material-icons-round text-brand-stone text-sm">zoom_out</span>
-                    <input type="range" min="1" max="3" step="0.1" [(ngModel)]="scale" (input)="updateTransform()" name="scale" class="flex-1 accent-brand-amber">
-                    <span class="material-icons-round text-brand-stone text-sm">zoom_in</span>
+                    <span class="material-icons-round text-stone-400 text-sm">zoom_out</span>
+                    <input type="range" min="1" max="3" step="0.1" [(ngModel)]="scale" (input)="updateTransform()" name="scale" class="flex-1 accent-accent">
+                    <span class="material-icons-round text-stone-400 text-sm">zoom_in</span>
                   </div>
-                  <button type="button" (click)="cancelCrop()" class="text-sm text-brand-stone hover:text-white transition-colors">
+                  <button type="button" (click)="cancelCrop()" class="text-sm text-stone-400 hover:text-white transition-colors">
                     Скасувати вибір
                   </button>
                 } @else {
-                  <div class="relative w-32 h-32 border-2 border-dashed border-white/10 rounded-full hover:border-brand-amber/50 transition-colors flex flex-col items-center justify-center cursor-pointer bg-black/10 overflow-hidden mx-auto group">
+                  <div class="relative w-32 h-32 border-2 border-dashed border-white/10 rounded-full hover:border-accent/50 transition-colors flex flex-col items-center justify-center cursor-pointer bg-black/10 overflow-hidden mx-auto group">
                     <input type="file" (change)="onFileSelected($event)" accept="image/*" class="absolute inset-0 opacity-0 cursor-pointer z-20">
 
                     @if (previewUrl) {
@@ -92,7 +91,7 @@ import { Router } from '@angular/router';
                          <span class="material-icons-round text-white">edit</span>
                       </div>
                     } @else {
-                      <span class="material-icons-round text-2xl text-brand-stone">add_a_photo</span>
+                      <span class="material-icons-round text-2xl text-stone-400">add_a_photo</span>
                     }
                   </div>
                 }
@@ -100,24 +99,30 @@ import { Router } from '@angular/router';
             </div>
 
               <button type="submit" [disabled]="isSubmitting || !f.valid"
-                class="w-full py-4 bg-brand-amber text-white font-bold rounded-xl shadow-lg hover:bg-[#b56028] transition-all disabled:opacity-50 mt-4">
+                class="w-full py-4 bg-accent text-white font-bold rounded-xl shadow-lg hover:bg-accent-glow transition-all disabled:opacity-50 mt-4">
                 {{ isSubmitting ? 'Збереження...' : (editingMemberId ? 'Зберегти зміни' : 'Додати в команду') }}
               </button>
             </form>
           </div>
 
           <!-- LIST SECTION -->
-          <div class="bg-brand-charcoal border border-white/10 rounded-2xl p-8 shadow-2xl">
-            <h2 class="text-2xl font-bold text-brand-cream mb-6">Існуючі члени команди</h2>
+          <div class="bg-stone-800 border border-white/10 rounded-2xl p-8 shadow-2xl">
+            <h2 class="text-2xl font-bold text-stone-100 mb-6">Існуючі члени команди</h2>
 
-            <div class="space-y-4 max-h-[600px] overflow-y-auto custom-scrollbar pr-2">
+            <div class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
               @if (teamMembers.length === 0) {
                 <p class="text-stone-400 text-sm">Команда порожня.</p>
               }
 
               @for (member of teamMembers; track member.$id) {
                 <div class="flex items-center gap-4 bg-black/20 p-4 rounded-xl border border-white/5">
-                   <img [src]="member.image" class="w-12 h-12 rounded-full object-cover border border-white/10">
+                   @if (member.image) {
+                     <img [src]="member.image" [alt]="member.name" class="w-12 h-12 rounded-full object-cover border border-white/10">
+                   } @else {
+                     <span class="w-12 h-12 rounded-full border border-white/10 bg-white/5 flex items-center justify-center text-stone-500">
+                       <span class="material-icons-round">person</span>
+                     </span>
+                   }
                    <div class="flex-1 min-w-0">
                       <h4 class="text-white font-bold truncate">{{ member.name }}</h4>
                       <p class="text-xs text-stone-400 truncate">{{ member.role }}</p>
@@ -145,7 +150,7 @@ export class AdminTeamComponent implements OnInit {
   router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
-  isLoadingUser = true;
+  isLoading = true;
 
   formData = {
     name: '',
@@ -153,7 +158,6 @@ export class AdminTeamComponent implements OnInit {
     linkedin: ''
   };
 
-  selectedFile: File | null = null;
   previewUrl: string | null = null;
 
   // Cropper state
@@ -167,19 +171,11 @@ export class AdminTeamComponent implements OnInit {
   editingMemberId: string | null = null;
 
   async ngOnInit() {
+    // Доступ уже перевірив authGuard
     try {
-      const user = await this.data.getCurrentUser();
-      if (!user) {
-        this.router.navigate(['/login']);
-        return;
-      }
       await this.loadTeam();
-    } catch (e) {
-      console.error('Error in AdminTeamComponent ngOnInit:', e);
-      this.router.navigate(['/login']);
     } finally {
-      // Angular change detection might not trigger properly if this isn't executed.
-      this.isLoadingUser = false;
+      this.isLoading = false;
       this.cdr.detectChanges();
     }
   }
@@ -212,7 +208,6 @@ export class AdminTeamComponent implements OnInit {
   cancelCrop() {
     this.imageChangedEvent = '';
     this.croppedImageBlob = null;
-    this.selectedFile = null;
     this.scale = 1;
     this.transform = {};
   }
@@ -268,7 +263,7 @@ export class AdminTeamComponent implements OnInit {
           name: this.formData.name,
           role: this.formData.role,
           linkedin: this.formData.linkedin,
-          ...(this.selectedFile && { image: imageUrl })
+          ...(this.croppedImageBlob && { image: imageUrl })
         });
         alert('Успішно оновлено!');
       } else {

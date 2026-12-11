@@ -1,13 +1,13 @@
 import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslationService } from '../services/translation.service';
+import { environment } from '../environments/environment';
 import { DataService } from '../services/data.service';
 
 @Component({
   selector: 'app-hero',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <!-- HERO: h-screen, flex column, nothing overlaps -->
@@ -34,7 +34,9 @@ import { DataService } from '../services/data.service';
 
         <!-- Dot cluster — bottom-right corner (away from text) -->
         <div class="absolute bottom-14 right-14 opacity-[0.09] hidden lg:grid grid-cols-5 gap-2.5" aria-hidden="true">
-          <div *ngFor="let d of dots" class="w-[3px] h-[3px] rounded-full bg-white"></div>
+          @for (d of dots; track $index) {
+            <div class="w-[3px] h-[3px] rounded-full bg-white"></div>
+          }
         </div>
       </div>
 
@@ -79,8 +81,7 @@ import { DataService } from '../services/data.service';
           </p>
 
           <div class="hero-ctas flex flex-col sm:flex-row gap-3 flex-shrink-0">
-            <!-- TODO: REPLACE WITH ACTUAL DATA (Google Form link or Contact link) -->
-            <a href="https://forms.gle/REPLACE_WITH_REAL_FORM"
+            <a [href]="contactFormUrl"
                target="_blank" rel="noopener noreferrer"
                id="hero-cta-contact"
                class="btn-terra inline-flex items-center justify-center gap-2
@@ -106,8 +107,12 @@ import { DataService } from '../services/data.service';
            aria-hidden="true">
         <div class="hero-marquee-track py-2.5 whitespace-nowrap text-[10px] font-sans font-semibold uppercase
                     tracking-[0.22em] text-white/[0.12] select-none">
-          <span *ngFor="let item of marqueeItems" class="mx-8">{{ item }}</span>
-          <span *ngFor="let item of marqueeItems" class="mx-8">{{ item }}</span>
+          @for (item of marqueeItems; track $index) {
+            <span class="mx-8">{{ item }}</span>
+          }
+          @for (item of marqueeItems; track $index) {
+            <span class="mx-8">{{ item }}</span>
+          }
         </div>
       </div>
 
@@ -132,7 +137,7 @@ import { DataService } from '../services/data.service';
              class="hidden md:inline-flex items-center gap-3 group">
             <div class="text-right">
               <span class="block text-[9px] text-stone-600 uppercase tracking-[0.18em] mb-0.5">
-                {{ ts.t().hero.lastProject.label || 'Останній проєкт' }}
+                {{ ts.t().hero.lastProject }}
               </span>
               <span class="block text-xs text-stone-400 font-serif italic group-hover:text-terra-400 transition-colors duration-300">
                 {{ latestProject().title }}
@@ -151,21 +156,20 @@ import { DataService } from '../services/data.service';
 })
 export class HeroComponent implements OnInit {
   ts = inject(TranslationService);
+  readonly contactFormUrl = environment.contactFormUrl;
   data = inject(DataService);
 
   latestProject = signal<any>(null);
   dots = Array.from({ length: 25 });
 
-  get marqueeItems(): string[] {
-    return [
-      'Економіко-правова аналітика', '·',
-      'Незалежна експертиза', '·',
-      'Стійкість України', '·',
-      'Публікації та дослідження', '·',
-      'Донорські програми', '·',
-      'Pro Bono', '·',
-    ];
-  }
+  readonly marqueeItems = [
+    'Економіко-правова аналітика', '·',
+    'Незалежна експертиза', '·',
+    'Стійкість України', '·',
+    'Публікації та дослідження', '·',
+    'Донорські програми', '·',
+    'Pro Bono', '·',
+  ];
 
   async ngOnInit() {
     try {
@@ -173,8 +177,6 @@ export class HeroComponent implements OnInit {
       if (projects?.length) this.latestProject.set(projects[0]);
     } catch { /* optional */ }
   }
-
-
 
   scrollTo(id: string) {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });

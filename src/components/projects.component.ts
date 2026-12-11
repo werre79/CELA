@@ -1,5 +1,4 @@
 import { Component, OnInit, signal, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslationService } from '../services/translation.service';
 import { DataService } from '../services/data.service';
@@ -7,7 +6,7 @@ import { DataService } from '../services/data.service';
 @Component({
   selector: 'app-projects',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   template: `
     <section id="projects" class="py-24 relative">
       <div class="max-w-7xl mx-auto px-6 relative z-10">

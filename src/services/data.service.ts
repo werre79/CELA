@@ -10,6 +10,8 @@ export class DataService {
   private account: Account;
   private databases: Databases;
   private storage: Storage;
+  // Один запит account.get() на завантаження сторінки замість окремого в кожному компоненті
+  private currentUser: Promise<{ email: string } | null> | null = null;
 
   constructor() {
     this.client
@@ -26,30 +28,24 @@ export class DataService {
   // ========================
 
   async login(email: string, password: string): Promise<void> {
-    try {
-      await this.account.createEmailPasswordSession(email, password);
-    } catch (e: any) {
-      console.error('Appwrite login error:', e);
-      // Re-throw the actual error so the component can handle it specifically
-      throw e;
-    }
+    this.currentUser = null;
+    await this.account.createEmailPasswordSession(email, password);
   }
 
   async logout(): Promise<void> {
+    this.currentUser = null;
     try {
-       await this.account.deleteSession('current');
+      await this.account.deleteSession('current');
     } catch (e) {
       console.error('Logout error', e);
     }
   }
 
-  async getCurrentUser(): Promise<{ email: string } | null> {
-    try {
-      const user = await this.account.get();
-      return { email: user.email };
-    } catch {
-      return null;
-    }
+  getCurrentUser(): Promise<{ email: string } | null> {
+    this.currentUser ??= this.account.get()
+      .then(user => ({ email: user.email }))
+      .catch(() => null);
+    return this.currentUser;
   }
 
   // ========================
@@ -80,6 +76,16 @@ export class DataService {
     } catch {
       return null;
     }
+  }
+
+  /** Посилання на проєкт може містити як slug, так і Appwrite ID (20 символів без дефісів). */
+  async getProjectByIdOrSlug(idOrSlug: string): Promise<any | null> {
+    const looksLikeId = idOrSlug.length === 20 && !idOrSlug.includes('-');
+    if (looksLikeId) {
+      const byId = await this.getProjectById(idOrSlug);
+      if (byId) return byId;
+    }
+    return this.getProjectBySlug(idOrSlug);
   }
 
   async getProjectBySlug(slug: string): Promise<any | null> {
@@ -250,6 +256,30 @@ export class DataService {
       environment.appwrite.collections.publications,
       id,
       data
+    );
+  }
+
+  async deleteProject(id: string): Promise<void> {
+    await this.databases.deleteDocument(
+      environment.appwrite.databaseId,
+      environment.appwrite.collections.projects,
+      id
+    );
+  }
+
+  async deleteNews(id: string): Promise<void> {
+    await this.databases.deleteDocument(
+      environment.appwrite.databaseId,
+      environment.appwrite.collections.news,
+      id
+    );
+  }
+
+  async deletePublication(id: string): Promise<void> {
+    await this.databases.deleteDocument(
+      environment.appwrite.databaseId,
+      environment.appwrite.collections.publications,
+      id
     );
   }
 

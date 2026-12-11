@@ -20,9 +20,12 @@
               "zone.js"
             ],
             "tsConfig": "tsconfig.app.json",
+            "allowedCommonJsDependencies": [
+              "cross-fetch",
+              "isomorphic-form-data"
+            ],
             "assets": [
-              "src/logo.svg",
-              "src/assets"
+              "src/logo.svg"
             ],
             "styles": [
               "src/styles.css"

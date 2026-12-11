@@ -1,15 +1,14 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DataService } from '../services/data.service';
-import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-admin-edit-project',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [FormsModule],
   template: `
-    <div class="min-h-screen bg-brand-dark pt-32 pb-20 px-4">
+    <div class="min-h-screen bg-stone-900 pt-32 pb-20 px-4">
       <div class="max-w-4xl mx-auto">
         <div class="flex items-center gap-4 mb-8">
            <button (click)="goBack()" class="text-stone-400 hover:text-white transition-colors">
@@ -41,8 +40,8 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
               <label class="block text-stone-400 text-sm font-bold mb-2 uppercase tracking-wider">Тип проєкту</label>
               <select [(ngModel)]="formData.type" name="type"
                       class="w-full bg-stone-800 border border-white/20 rounded-xl p-4 text-white focus:border-primary focus:outline-none">
-                <option value="donor">Донорський</option>
-                <option value="commercial">Комерційний</option>
+                <option value="donor">Донорський проєкт</option>
+                <option value="probono">Pro Bono</option>
               </select>
             </div>
 
@@ -68,7 +67,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 
               <div class="w-full min-h-[200px] bg-white/5 border border-white/20 rounded-xl p-4 text-white focus:border-primary focus:outline-none prose prose-invert max-w-none prose-a:text-accent"
                    contenteditable="true"
-                   [innerHTML]="formData.details"
+                   [innerHTML]="initialDetails"
                    (input)="onEditorInput($event)"
                    (paste)="onPaste($event)">
               </div>
@@ -76,7 +75,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 
             <div>
               <label class="block text-stone-400 text-sm font-bold mb-2 uppercase tracking-wider">Головне фото (залиште пустим, щоб не змінювати)</label>
-              <input type="file" (change)="onFileSelected($event, 'main')" class="w-full text-stone-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-glow">
+              <input type="file" (change)="onFileSelected($event)" class="w-full text-stone-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-glow">
               @if (previews().main) {
                  <div class="mt-4 rounded-xl overflow-hidden border border-white/10 w-48 aspect-video relative group">
                     <img [src]="previews().main" class="w-full h-full object-cover">
@@ -128,6 +127,10 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
                       class="w-full py-4 bg-primary hover:bg-primary-glow disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold rounded-xl shadow-lg transition-all uppercase tracking-wider flex items-center justify-center gap-2">
                 {{ isSubmitting ? 'Збереження...' : 'Зберегти зміни' }}
               </button>
+              <button type="button" (click)="onDelete()" [disabled]="isSubmitting"
+                      class="w-full mt-4 py-3 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-bold rounded-xl transition-all uppercase tracking-wider text-sm disabled:opacity-50">
+                Видалити проєкт
+              </button>
             </div>
           </form>
         } @else {
@@ -153,6 +156,10 @@ export class AdminEditProjectComponent implements OnInit {
     type: 'donor'
   };
 
+  // Початковий HTML для редактора задається один раз: якщо прив'язати [innerHTML] до formData.details,
+  // Angular перезаписуватиме вміст на кожне натискання клавіші і курсор стрибатиме на початок.
+  initialDetails = '';
+
   selectedFile: File | null = null;
 
   // Unified state for gallery items
@@ -171,16 +178,7 @@ export class AdminEditProjectComponent implements OnInit {
     }
 
     try {
-      let proj = null;
-      if (id.length === 20 && !id.includes('-')) {
-        try {
-          proj = await this.data.getProjectById(id);
-        } catch (e) {
-          proj = await this.data.getProjectBySlug(id);
-        }
-      } else {
-        proj = await this.data.getProjectBySlug(id);
-      }
+      const proj = await this.data.getProjectByIdOrSlug(id);
 
       if (proj) {
         this.project.set(proj);
@@ -191,6 +189,7 @@ export class AdminEditProjectComponent implements OnInit {
           details: proj.details || '',
           type: proj.type || 'donor'
         };
+        this.initialDetails = this.formData.details;
 
         // Initialize gallery state with existing items
         if (proj.gallery && Array.isArray(proj.gallery)) {
@@ -249,7 +248,7 @@ export class AdminEditProjectComponent implements OnInit {
     }
   }
 
-  onFileSelected(event: any, type: 'main') {
+  onFileSelected(event: any) {
     const file = event.target.files[0];
     if (file) {
       this.selectedFile = file;
@@ -305,6 +304,21 @@ export class AdminEditProjectComponent implements OnInit {
       }
       return newItems;
     });
+  }
+
+  async onDelete() {
+    if (!confirm('Видалити цей проєкт? Дію не можна скасувати.')) return;
+    this.isSubmitting = true;
+    try {
+      await this.data.deleteProject(this.project().$id);
+      alert('Проєкт видалено.');
+      this.router.navigate(['/'], { fragment: 'projects' });
+    } catch (error) {
+      console.error('Error deleting project', error);
+      alert('Помилка при видаленні проєкту');
+    } finally {
+      this.isSubmitting = false;
+    }
   }
 
   async onSubmit() {

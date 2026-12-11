@@ -1,15 +1,15 @@
-import { Component, OnInit, signal, inject, computed, SecurityContext } from '@angular/core';
-import { CommonModule, Location, DatePipe } from '@angular/common';
+import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Location, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DataService } from '../services/data.service';
-import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-article-details',
   standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe],
   template: `
-    <div class="min-h-screen bg-[#0c0a09] pt-32 pb-24 relative overflow-hidden font-sans">
+    <div class="min-h-screen bg-[#0c0a09] pt-32 pb-24 relative isolate overflow-hidden font-sans">
 
       <!-- Background Elements -->
       <div class="absolute top-0 right-0 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[150px] -z-10 pointer-events-none"></div>
@@ -19,7 +19,7 @@ import { DomSanitizer } from '@angular/platform-browser';
         <div class="flex justify-center items-center h-64 relative z-10">
           <div class="relative w-16 h-16">
             <div class="absolute inset-0 rounded-full border-t-2 border-primary animate-spin"></div>
-            <div class="absolute inset-2 rounded-full border-r-2 border-accent animate-spin-reverse"></div>
+            <div class="absolute inset-2 rounded-full border-r-2 border-accent animate-spin [animation-direction:reverse]"></div>
           </div>
         </div>
       }
@@ -43,7 +43,7 @@ import { DomSanitizer } from '@angular/platform-browser';
                   </span>
                   <span class="text-stone-500 text-sm flex items-center gap-2">
                     <span class="material-icons-round text-sm">calendar_today</span>
-                    {{ (article().date || article().createdAt) | date:'MMMM d, y' }}
+                    {{ (article().date || article().createdAt) | date:'d MMMM y' }}
                   </span>
                </div>
 
@@ -64,49 +64,24 @@ import { DomSanitizer } from '@angular/platform-browser';
             @if (article().image) {
               <div class="glass-panel rounded-3xl overflow-hidden shadow-2xl border border-white/10 bg-black/40 backdrop-blur-xl relative group w-full mb-12">
                 <div class="relative w-full aspect-video md:aspect-[21/9] bg-[#0c0a09] flex items-center justify-center select-none">
-                  <img [src]="article().image" class="max-w-full max-h-full object-contain drop-shadow-2xl">
+                  <img [src]="article().image" [alt]="article().title" class="max-w-full max-h-full object-contain drop-shadow-2xl">
                 </div>
               </div>
             }
 
             <!-- Main Text Panel (Full Width) -->
-            <div class="glass-panel p-8 md:p-16 rounded-3xl border border-white/5 bg-stone-900/30 w-full mb-12">
-               @if (article().desc && !sanitizedDetails) {
-                 <p class="text-xl md:text-2xl text-stone-200 leading-relaxed font-light border-l-4 border-accent pl-8">
-                  {{ article().desc }}
-                 </p>
-               }
-
-               @if (sanitizedDetails) {
-                <div class="prose prose-xl md:prose-2xl prose-invert max-w-none text-stone-300 leading-loose prose-headings:font-serif prose-headings:text-white prose-a:text-accent prose-strong:text-white prose-li:marker:text-accent">
-                   <div [innerHTML]="sanitizedDetails"></div>
-                </div>
+            <div class="glass-panel p-8 md:p-16 rounded-3xl border border-white/5 bg-stone-900/30 w-full">
+               @if (article().desc) {
+                 <p class="text-xl md:text-2xl text-stone-200 leading-relaxed font-light border-l-4 border-accent pl-8 whitespace-pre-line">{{ article().desc }}</p>
                }
 
                @if (article().link) {
                  <div class="mt-12">
-                    <a [href]="article().link" target="_blank" class="inline-flex items-center gap-3 px-8 py-4 bg-primary hover:bg-primary-glow text-white font-bold rounded-xl transition-all shadow-lg hover:-translate-y-1">
+                    <a [href]="article().link" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-3 px-8 py-4 bg-primary hover:bg-primary-glow text-white font-bold rounded-xl transition-all shadow-lg hover:-translate-y-1">
                       <span class="material-icons-round">link</span> Читати в оригіналі / Переглянути звіт
                     </a>
                  </div>
                }
-            </div>
-
-            <!-- Share Card -->
-            <div class="glass-panel p-10 rounded-3xl border border-white/5 bg-stone-900/40 flex flex-col justify-center items-center text-center w-full max-w-2xl">
-               <span class="material-icons-round text-5xl text-stone-500 mb-6">share</span>
-               <h3 class="text-2xl font-serif text-white mb-8">Поділитися статтею</h3>
-               <div class="flex gap-6">
-                  <button class="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 hover:text-primary border border-white/5 hover:border-white/20 text-white flex items-center justify-center transition-all hover:scale-110 shadow-lg">
-                     <i class="fab fa-facebook-f text-2xl"></i>
-                  </button>
-                  <button class="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 hover:text-sky-400 border border-white/5 hover:border-white/20 text-white flex items-center justify-center transition-all hover:scale-110 shadow-lg">
-                     <i class="fab fa-twitter text-2xl"></i>
-                  </button>
-                  <button class="w-16 h-16 rounded-full bg-white/5 hover:bg-white/10 hover:text-blue-600 border border-white/5 hover:border-white/20 text-white flex items-center justify-center transition-all hover:scale-110 shadow-lg">
-                     <i class="fab fa-linkedin-in text-2xl"></i>
-                  </button>
-               </div>
             </div>
 
           </div>
@@ -127,55 +102,41 @@ export class ArticleDetailsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private data = inject(DataService);
   private location = inject(Location);
-  private sanitizer = inject(DomSanitizer);
 
   article = signal<any>(null);
   isLoading = signal(true);
-  sanitizedDetails: string = '';
-  type = signal<'news'|'publication'>('news');
+  type = signal<'news' | 'publication'>('news');
   currentUser = signal<{email: string} | null>(null);
 
-  async ngOnInit() {
-    const user = await this.data.getCurrentUser();
-    this.currentUser.set(user);
+  private destroyRef = inject(DestroyRef);
 
-    const id = this.route.snapshot.paramMap.get('id');
+  ngOnInit() {
+    this.data.getCurrentUser().then(user => this.currentUser.set(user));
+
     const path = this.route.snapshot.url[0].path;
     this.type.set(path === 'news' ? 'news' : 'publication');
 
-    if (id) {
-      try {
-        let data;
-        if (this.type() === 'news') {
-           data = await this.data.getNewsById(id);
-        } else {
-           data = await this.data.getPublicationById(id);
-        }
-
-        if (data) {
-          this.setArticle(data);
-        }
-        window.scrollTo(0, 0);
-      } catch (error) {
-        console.error('Article loading failed', error);
-      } finally {
-        this.isLoading.set(false);
-      }
-    } else {
-      this.isLoading.set(false);
-    }
+    // Підписка, а не snapshot: при переході між двома статтями Angular перевикористовує компонент
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => this.load(params.get('id')));
   }
 
-  private setArticle(data: any) {
-    this.article.set(data);
-    const details = data.details || ''; // Using desc for short intro, details for long if exists
-    if (details) {
-      if (details.includes('<') && details.includes('>')) {
-        this.sanitizedDetails = this.sanitizer.sanitize(SecurityContext.HTML, details) ?? '';
-      } else {
-        const htmlArr = details.split('\n').filter((p: string) => p.trim() !== '').map((p: string) => `<p>${p}</p>`).join('');
-        this.sanitizedDetails = this.sanitizer.sanitize(SecurityContext.HTML, htmlArr) ?? '';
-      }
+  private async load(id: string | null) {
+    this.isLoading.set(true);
+    this.article.set(null);
+    if (!id) {
+      this.isLoading.set(false);
+      return;
+    }
+
+    try {
+      const data = this.type() === 'news'
+        ? await this.data.getNewsById(id)
+        : await this.data.getPublicationById(id);
+      this.article.set(data);
+    } finally {
+      this.isLoading.set(false);
     }
   }
 

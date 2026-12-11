@@ -1,13 +1,12 @@
 import { Component, ChangeDetectionStrategy, inject, signal, OnInit } from '@angular/core';
 import { TranslationService } from '../services/translation.service';
 import { DataService } from '../services/data.service';
-import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-team',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [RouterLink],
   template: `
     <section id="team" class="py-24 relative">
       <div class="max-w-7xl mx-auto px-6 relative z-10">
@@ -30,7 +29,6 @@ import { RouterLink } from '@angular/router';
           </div>
         }
 
-        <!-- TODO: REPLACE WITH ACTUAL DATA (photos, names, social links) via Admin Panel -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-y-12 gap-x-8 justify-items-center">
           @for (member of members(); track member.$id) {
             <div class="group w-full max-w-sm rounded-2xl p-6 hover:-translate-y-2 hover:shadow-lg transition-all duration-300 bg-white/5 hover:bg-white/10 border border-white/10">
@@ -51,8 +49,7 @@ import { RouterLink } from '@angular/router';
                 <h3 class="font-serif font-bold text-2xl text-white mb-2">{{ member.name }}</h3>
                 <p class="font-sans text-sm font-bold uppercase tracking-wider text-stone-400">{{ member.role }}</p>
                 @if (member.linkedin) {
-                  <!-- TODO: REPLACE WITH ACTUAL DATA (social media links) -->
-                  <a [href]="member.linkedin" target="_blank" class="inline-block mt-3 text-stone-500 hover:text-white transition-colors">
+                  <a [href]="member.linkedin" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-stone-500 hover:text-white transition-colors">
                     <span class="material-icons-round text-xl">link</span>
                   </a>
                 }
@@ -73,7 +70,6 @@ import { RouterLink } from '@angular/router';
       </div>
     </section>
   `,
-  // Removing OnPush because we use signal which supports it but Angular 17/18 might complain if zone drops out, though signals are fine. Kept OnPush for performance.
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TeamComponent implements OnInit {
@@ -85,10 +81,8 @@ export class TeamComponent implements OnInit {
   currentUser = signal<{email: string} | null>(null);
 
   async ngOnInit() {
+    this.data.getCurrentUser().then(user => this.currentUser.set(user));
     try {
-      const user = await this.data.getCurrentUser();
-      this.currentUser.set(user);
-
       const data = await this.data.getTeam();
       this.members.set(data);
     } catch (e) {

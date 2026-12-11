@@ -1,5 +1,4 @@
 import { Component, inject, ChangeDetectorRef, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DataService } from '../services/data.service';
 import { Router } from '@angular/router';
@@ -7,28 +6,28 @@ import { Router } from '@angular/router';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   template: `
-    <div class="min-h-screen bg-brand-dark flex items-center justify-center px-4">
-      <div class="max-w-md w-full bg-brand-charcoal border border-white/10 rounded-2xl p-8 shadow-2xl">
+    <div class="min-h-screen bg-stone-900 flex items-center justify-center px-4">
+      <div class="max-w-md w-full bg-stone-800 border border-white/10 rounded-2xl p-8 shadow-2xl">
         
-        <h2 class="text-3xl font-bold text-brand-cream mb-6 text-center">Вхід для працівників</h2>
+        <h2 class="text-3xl font-bold text-stone-100 mb-6 text-center">Вхід для працівників</h2>
 
         <form (ngSubmit)="onLogin()" class="space-y-6">
           <div>
-            <label class="block text-brand-stone mb-2 text-sm font-bold">Email</label>
+            <label class="block text-stone-400 mb-2 text-sm font-bold">Email</label>
             <input type="email" [(ngModel)]="email" name="email" required
-              class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-brand-cream focus:border-brand-amber focus:outline-none">
+              class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-stone-100 focus:border-accent focus:outline-none">
           </div>
 
           <div>
-            <label class="block text-brand-stone mb-2 text-sm font-bold">Пароль</label>
+            <label class="block text-stone-400 mb-2 text-sm font-bold">Пароль</label>
             <input type="password" [(ngModel)]="password" name="password" required
-              class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-brand-cream focus:border-brand-amber focus:outline-none">
+              class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-stone-100 focus:border-accent focus:outline-none">
           </div>
 
           <button type="submit" [disabled]="isLoading || successMsg !== ''"
-            class="w-full py-4 bg-brand-amber text-white font-bold rounded-xl shadow-lg hover:bg-[#b56028] transition-all disabled:opacity-50">
+            class="w-full py-4 bg-accent text-white font-bold rounded-xl shadow-lg hover:bg-accent-glow transition-all disabled:opacity-50">
             {{ isLoading ? 'Вхід...' : 'Увійти' }}
           </button>
 

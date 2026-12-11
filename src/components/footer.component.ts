@@ -1,12 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { TranslationService } from '../services/translation.service';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   template: `
     <footer class="relative pt-16 pb-8 border-t border-white/[0.08]"
             style="background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.25) 100%);">
@@ -24,7 +23,7 @@ import { TranslationService } from '../services/translation.service';
               CELA
             </a>
             <p class="font-sans text-sm font-light text-stone-500 leading-relaxed">
-              {{ tagline }}
+              {{ ts.t().footer.tagline }}
             </p>
           </div>
 
@@ -45,7 +44,7 @@ import { TranslationService } from '../services/translation.service';
         <div class="border-t border-white/[0.06] pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
 
           <p class="text-xs text-stone-600 font-sans">
-            {{ ts.t().footer.rights }}
+            &copy; {{ year }} {{ ts.t().footer.rights }}
           </p>
 
           <!-- Staff login — discrete lock icon -->
@@ -66,11 +65,5 @@ import { TranslationService } from '../services/translation.service';
 })
 export class FooterComponent {
   ts = inject(TranslationService);
-
-  get tagline(): string {
-    if (this.ts.currentLang() === 'ua') {
-      return 'Центр економіко-правової аналітики. Незалежна експертиза для стійкого майбутнього України.';
-    }
-    return "Center for Economic and Legal Analytics. Independent expertise for Ukraine's sustainable future.";
-  }
+  readonly year = new Date().getFullYear();
 }

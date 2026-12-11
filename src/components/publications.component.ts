@@ -1,5 +1,5 @@
 import { Component, OnInit, signal, inject, computed } from '@angular/core';
-import { CommonModule, DatePipe } from '@angular/common';
+import { NgClass, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslationService } from '../services/translation.service';
 import { DataService } from '../services/data.service';
@@ -7,7 +7,7 @@ import { DataService } from '../services/data.service';
 @Component({
    selector: 'app-publications',
    standalone: true,
-   imports: [CommonModule, DatePipe, RouterLink],
+   imports: [NgClass, DatePipe, RouterLink],
    template: `
     <section id="publications" class="py-24 relative">
       <div class="max-w-7xl mx-auto px-6 relative z-10">
@@ -51,7 +51,7 @@ import { DataService } from '../services/data.service';
                    
                    <!-- Date & Meta -->
                    <div class="flex items-center gap-3 text-xs font-bold uppercase tracking-wider text-stone-400 mb-6">
-                      <span class="text-primary-glow">{{ ( item.date || item.createdAt) | date:'MMMM d, y' }}</span>
+                      <span class="text-primary-glow">{{ (item.date || item.createdAt) | date:'d MMMM y' }}</span>
                       <span class="w-1 h-1 rounded-full bg-white/20"></span>
                       <span class="text-white/60">{{ ts.t().publications.categories[activeFilter()] }}</span>
                    </div>
@@ -61,19 +61,13 @@ import { DataService } from '../services/data.service';
                    </h3>
                    
                    <p class="text-stone-300 text-sm leading-relaxed mb-8 line-clamp-3 font-light">
-                      {{ item.content || item.desc }}
+                      {{ item.desc }}
                    </p>
 
                    <div class="mt-auto pt-6 border-t border-white/5">
-                      @if (item.fileUrl) {
-                        <a [href]="item.fileUrl" target="_blank" class="text-primary-glow font-bold text-sm hover:text-white transition-colors flex items-center gap-2">
-                          <span class="material-icons-round text-lg">download</span> {{ ts.t().publications.downloadPdf }}
-                        </a>
-                      } @else {
-                        <a [routerLink]="[activeFilter() === 'news' ? '/news' : '/publication', item.$id]" class="text-white font-bold text-sm group-hover:text-primary-glow transition-colors flex items-center gap-2 cursor-pointer">
-                          {{ ts.t().publications.readArticle }} <span class="material-icons-round text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
-                        </a>
-                      }
+                      <a [routerLink]="[activeFilter() === 'news' ? '/news' : '/publication', item.$id]" class="text-white font-bold text-sm group-hover:text-primary-glow transition-colors flex items-center gap-2 cursor-pointer">
+                        {{ ts.t().publications.readArticle }} <span class="material-icons-round text-sm group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                      </a>
                    </div>
                 </div>
               }
