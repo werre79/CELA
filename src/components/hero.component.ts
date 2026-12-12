@@ -80,7 +80,7 @@ import { DataService } from '../services/data.service';
           </p>
 
           <div class="hero-ctas flex flex-col sm:flex-row gap-3 flex-shrink-0">
-            <a [href]="contactFormUrl"
+            <a [href]="env.supportFormUrl"
                target="_blank" rel="noopener noreferrer"
                id="hero-cta-contact"
                class="btn-terra inline-flex items-center justify-center gap-2
@@ -155,8 +155,8 @@ import { DataService } from '../services/data.service';
 })
 export class HeroComponent implements OnInit {
   ts = inject(TranslationService);
-  readonly contactFormUrl = environment.contactFormUrl;
   data = inject(DataService);
+  readonly env = environment;
 
   latestProject = signal<any>(null);
   dots = Array.from({ length: 25 });

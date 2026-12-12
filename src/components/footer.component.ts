@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TranslationService } from '../services/translation.service';
+import { environment } from '../environments/environment';
 
 @Component({
   selector: 'app-footer',
@@ -32,9 +33,9 @@ import { TranslationService } from '../services/translation.service';
               {{ ts.t().nav.contact }}
             </p>
             <p class="text-stone-400 text-sm">{{ ts.t().footer.city }}</p>
-            <a href="mailto:cepa.org&#64;gmail.com"
+            <a [href]="'mailto:' + env.contactEmail"
                class="text-stone-300 text-sm font-medium hover:text-terra-400 transition-colors duration-300">
-              cepa.org&#64;gmail.com
+              {{ env.contactEmail }}
             </a>
           </div>
         </div>
@@ -65,4 +66,5 @@ import { TranslationService } from '../services/translation.service';
 export class FooterComponent {
   ts = inject(TranslationService);
   readonly year = new Date().getFullYear();
+  readonly env = environment;
 }

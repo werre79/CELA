@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed, SecurityContext, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { from, map, switchMap, tap } from 'rxjs';
 import { Location } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { DataService } from '../services/data.service';
@@ -176,32 +177,29 @@ export class ProjectDetailsComponent implements OnInit {
   ngOnInit() {
     this.data.getCurrentUser().then(user => this.currentUser.set(user));
 
-    // Підписка, а не snapshot: при переході між двома проєктами Angular перевикористовує компонент
+    // Підписка, а не snapshot: при переході між двома проєктами Angular перевикористовує компонент.
+    // switchMap скасовує попередній запит, щоб повільна відповідь не перезаписала новий проєкт.
     this.route.paramMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(params => this.load(params.get('id')));
-  }
-
-  private async load(id: string | null) {
-    this.isLoading.set(true);
-    this.project.set(null);
-    this.activeIndex.set(0);
-    if (!id) {
-      this.isLoading.set(false);
-      return;
-    }
-
-    try {
-      const data = await this.data.getProjectByIdOrSlug(id);
-      if (data) {
-        this.setProject(data);
-        if (data.slug && data.slug !== id) {
-          this.location.replaceState(`/project/${data.slug}`);
+      .pipe(
+        map(params => params.get('id')),
+        tap(() => {
+          this.isLoading.set(true);
+          this.project.set(null);
+          this.activeIndex.set(0);
+        }),
+        switchMap(id => from(id ? this.data.resolveProject(id) : Promise.resolve(null))
+          .pipe(map(data => ({ id, data })))),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(({ id, data }) => {
+        if (data) {
+          this.setProject(data);
+          if (data.slug && data.slug !== id) {
+            this.location.replaceState(`/project/${data.slug}`);
+          }
         }
-      }
-    } finally {
-      this.isLoading.set(false);
-    }
+        this.isLoading.set(false);
+      });
   }
 
   private setProject(data: any) {

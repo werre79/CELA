@@ -377,16 +377,25 @@ export class AdminProjectComponent implements OnInit {
       const uploadPromises = currentItems.map(item => this.data.uploadFile(item.file));
       const galleryUrls = await Promise.all(uploadPromises);
 
-      await this.data.createProject({
-        title: this.formData.title,
-        slug: this.formData.slug,
-        desc: this.formData.desc,
-        details: this.formData.details,
-        type: this.formData.type,
-        image: imageUrl,
-        gallery: galleryUrls,
-        date: new Date().toISOString()
-      });
+      try {
+        await this.data.createProject({
+          title: this.formData.title,
+          slug: this.formData.slug,
+          desc: this.formData.desc,
+          details: this.formData.details,
+          type: this.formData.type,
+          image: imageUrl,
+          gallery: galleryUrls,
+          date: new Date().toISOString()
+        });
+      } catch (createError) {
+        // Document was not created — remove the just-uploaded files so they
+        // don't linger in storage as orphans.
+        await Promise.allSettled(
+          [imageUrl, ...galleryUrls].map(url => this.data.deleteStorageFile(url))
+        );
+        throw createError;
+      }
       alert('Проєкт успішно створено!');
       this.router.navigate(['/']);
     } catch (error) {

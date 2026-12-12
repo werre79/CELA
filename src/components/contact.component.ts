@@ -33,7 +33,7 @@ import { environment } from '../environments/environment';
                 </div>
                 <div>
                   <h4 class="font-serif font-bold text-xl text-white mb-1">{{ ts.t().contact.emailTitle }}</h4>
-                  <a href="mailto:cepa.org&#64;gmail.com" class="text-stone-300 hover:text-accent-glow transition-colors font-light">cepa.org&#64;gmail.com</a>
+                  <a [href]="'mailto:' + env.contactEmail" class="text-stone-300 hover:text-accent-glow transition-colors font-light">{{ env.contactEmail }}</a>
                 </div>
               </div>
 
@@ -49,7 +49,7 @@ import { environment } from '../environments/environment';
                 {{ ts.t().contact.subtitle }}
               </p>
             </div>
-            <a [href]="contactFormUrl"
+            <a [href]="env.supportFormUrl"
                target="_blank"
                rel="noopener noreferrer"
                class="w-full py-5 bg-accent hover:bg-accent-glow text-white font-bold text-base rounded-xl transition-all duration-300 shadow-[0_0_20px_rgba(217,119,54,0.4)] hover:shadow-[0_0_40px_rgba(217,119,54,0.6)] hover:-translate-y-1 flex justify-center items-center uppercase tracking-wider gap-3">
@@ -66,5 +66,5 @@ import { environment } from '../environments/environment';
 })
 export class ContactComponent {
   ts = inject(TranslationService);
-  readonly contactFormUrl = environment.contactFormUrl;
+  readonly env = environment;
 }

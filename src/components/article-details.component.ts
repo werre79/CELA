@@ -1,5 +1,6 @@
 import { Component, OnInit, signal, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { from, map, switchMap, tap } from 'rxjs';
 import { Location, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DataService } from '../services/data.service';
@@ -112,31 +113,30 @@ export class ArticleDetailsComponent implements OnInit {
   ngOnInit() {
     this.data.getCurrentUser().then(user => this.currentUser.set(user));
 
-    const path = this.route.snapshot.url[0].path;
+    const path = this.route.snapshot.url[0]?.path;
     this.type.set(path === 'news' ? 'news' : 'publication');
 
-    // Підписка, а не snapshot: при переході між двома статтями Angular перевикористовує компонент
+    // Підписка, а не snapshot: при переході між двома статтями Angular перевикористовує компонент.
+    // switchMap скасовує попередній запит, щоб повільна відповідь не перезаписала нову статтю.
     this.route.paramMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(params => this.load(params.get('id')));
+      .pipe(
+        map(params => params.get('id')),
+        tap(() => {
+          this.isLoading.set(true);
+          this.article.set(null);
+        }),
+        switchMap(id => from(this.fetch(id))),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(data => {
+        this.article.set(data);
+        this.isLoading.set(false);
+      });
   }
 
-  private async load(id: string | null) {
-    this.isLoading.set(true);
-    this.article.set(null);
-    if (!id) {
-      this.isLoading.set(false);
-      return;
-    }
-
-    try {
-      const data = this.type() === 'news'
-        ? await this.data.getNewsById(id)
-        : await this.data.getPublicationById(id);
-      this.article.set(data);
-    } finally {
-      this.isLoading.set(false);
-    }
+  private fetch(id: string | null): Promise<any | null> {
+    if (!id) return Promise.resolve(null);
+    return this.type() === 'news' ? this.data.getNewsById(id) : this.data.getPublicationById(id);
   }
 
   goBack() {

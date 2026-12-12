@@ -137,7 +137,9 @@ export class AdminEditNewsComponent implements OnInit {
     if (!confirm('Видалити новину? Дію не можна скасувати.')) return;
     this.isSubmitting = true;
     try {
-      await this.data.deleteNews(this.newsItem().$id);
+      const news = this.newsItem();
+      await this.data.deleteNews(news.$id);
+      if (news.image) await this.data.deleteStorageFile(news.image);
       alert('Новину видалено.');
       this.router.navigate(['/publications']);
     } catch (error) {
@@ -166,6 +168,12 @@ export class AdminEditNewsComponent implements OnInit {
       }
 
       await this.data.updateNews(this.newsItem().$id, updateData);
+
+      // Best-effort cleanup of the replaced image
+      if (updateData.image && this.newsItem().image && this.newsItem().image !== updateData.image) {
+        await this.data.deleteStorageFile(this.newsItem().image);
+      }
+
       alert('Новину успішно оновлено!');
       this.goBack();
     } catch (error) {

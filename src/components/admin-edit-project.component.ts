@@ -39,8 +39,11 @@ import { Router, ActivatedRoute } from '@angular/router';
               <label class="block text-stone-400 text-sm font-bold mb-2 uppercase tracking-wider">Тип проєкту</label>
               <select [(ngModel)]="formData.type" name="type"
                       class="w-full bg-stone-800 border border-white/20 rounded-xl p-4 text-white focus:border-primary focus:outline-none">
-                <option value="donor">Донорський проєкт</option>
+                <option value="donor">Донорський</option>
                 <option value="probono">Pro Bono</option>
+                @if (formData.type && !['donor', 'probono'].includes(formData.type)) {
+                  <option [value]="formData.type" disabled>Застаріле значення: {{ formData.type }}</option>
+                }
               </select>
             </div>
 
@@ -177,7 +180,7 @@ export class AdminEditProjectComponent implements OnInit {
     }
 
     try {
-      const proj = await this.data.getProjectByIdOrSlug(id);
+      const proj = await this.data.resolveProject(id);
 
       if (proj) {
         this.project.set(proj);
@@ -209,11 +212,8 @@ export class AdminEditProjectComponent implements OnInit {
   }
 
   goBack() {
-    if (this.project()?.slug) {
-        this.router.navigate(['/project', this.project().slug]);
-    } else {
-        this.router.navigate(['/']);
-    }
+    const proj = this.project();
+    this.router.navigate(proj ? ['/project', proj.slug || proj.$id] : ['/']);
   }
 
   execCommand(command: string, value: string | undefined = undefined) {
@@ -309,7 +309,11 @@ export class AdminEditProjectComponent implements OnInit {
     if (!confirm('Видалити цей проєкт? Дію не можна скасувати.')) return;
     this.isSubmitting = true;
     try {
-      await this.data.deleteProject(this.project().$id);
+      const proj = this.project();
+      await this.data.deleteProject(proj.$id);
+      // Файли проєкту більше ніде не використовуються: прибираємо їх зі сховища (best-effort)
+      const files: string[] = [proj.image, ...(Array.isArray(proj.gallery) ? proj.gallery : [])].filter(Boolean);
+      await Promise.allSettled(files.map(url => this.data.deleteStorageFile(url)));
       alert('Проєкт видалено.');
       this.router.navigate(['/'], { fragment: 'projects' });
     } catch (error) {
@@ -356,7 +360,30 @@ export class AdminEditProjectComponent implements OnInit {
       // Filter out any potential nulls
       updateData.gallery = resolvedUrls.filter(url => url !== null);
 
-      await this.data.updateProject(this.project().$id, updateData);
+      const updated = await this.data.updateProject(this.project().$id, updateData);
+
+      // Best-effort cleanup: delete files that are no longer referenced
+      // (replaced main image and/or removed gallery items).
+      // Якщо нове головне фото не завантажували, документ і далі посилається на старе: його не видаляємо.
+      const mainImage = updateData.image ?? this.project().image;
+      const keep = new Set<string>([
+        ...(mainImage ? [mainImage] : []),
+        ...updateData.gallery
+      ]);
+      const oldGallery: string[] = Array.isArray(this.project().gallery)
+        ? this.project().gallery
+        : [];
+      const removedUrls = [
+        ...oldGallery,
+        ...(this.project().image ? [this.project().image] : []),
+      ].filter(url => !keep.has(url));
+
+      await Promise.allSettled(
+        removedUrls.map(url => this.data.deleteStorageFile(url))
+      );
+
+      // Оновлений документ містить новий slug: goBack() веде вже на нього
+      this.project.set(updated);
       alert('Проєкт успішно оновлено!');
       this.goBack();
     } catch (error) {

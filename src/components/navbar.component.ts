@@ -50,7 +50,7 @@ import { environment } from '../environments/environment';
           <div class="h-5 w-px bg-white/20"></div>
 
           <!-- CTA -->
-          <a [href]="contactFormUrl"
+          <a [href]="env.supportFormUrl"
              target="_blank" rel="noopener noreferrer"
              id="navbar-cta-support"
              class="btn-terra inline-flex items-center gap-1.5 px-4 py-2 rounded-full
@@ -93,7 +93,7 @@ import { environment } from '../environments/environment';
           <div class="h-px bg-white/10"></div>
 
           <div class="flex items-center justify-center">
-            <a [href]="contactFormUrl"
+            <a [href]="env.supportFormUrl"
                target="_blank" rel="noopener noreferrer"
                (click)="closeMobileMenu()"
                class="btn-terra inline-flex items-center gap-2 px-5 py-2.5 rounded-full
@@ -108,7 +108,7 @@ import { environment } from '../environments/environment';
 })
 export class NavbarComponent {
   ts = inject(TranslationService);
-  readonly contactFormUrl = environment.contactFormUrl;
+  readonly env = environment;
   isMobileMenuOpen = false;
   isScrolled = false;
 
